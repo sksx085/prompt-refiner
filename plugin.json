@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-refiner",
-  "version": "0.3.0",
-  "description": "Resolve ambiguous references in short AI prompts using conversation context. 将依赖上下文的短指令改写成明确的提示词。"
+  "version": "0.5.0",
+  "description": "Resolve references in short prompts, refine academic arguments, and evaluate claims against evidence. 消解短指令指代、精简论文论证并独立核对观点与证据。"
 }

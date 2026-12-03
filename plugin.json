@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-refiner",
-  "version": "0.5.0",
-  "description": "Resolve references in short prompts, refine academic arguments, and evaluate claims against evidence. 消解短指令指代、精简论文论证并独立核对观点与证据。"
+  "version": "0.7.0",
+  "description": "Rewrite prompts with explicit goals, deliverables, and relevant settings. 明确任务与交付，合入聚焦核心目标及适用的场景设定。"
 }

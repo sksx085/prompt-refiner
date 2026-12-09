@@ -1,20 +1,41 @@
 # Prompt Refiner · 提示词指代消解
 
-把短指令里的「这个」「第二个」「照上次」还原成具体对象、动作、版本或规则。Skill 使用当前对话和用户明确引用的材料。多个对象都说得通时，只问一个能确定指向的问题。
+把「这个」「第二个」「照上次」还原成具体的任务指令。v0.10.0 会逐句删去对执行和验收都没有影响的文字。短任务可以只写一句，论文和证据分析则保留会改变结论的要求。每次改写默认检查可用 Skill，公开资料能改善执行或验收时主动查阅原始来源。
 
-v0.7.0 把任务改写、通用设定和场景设定合成一条可独立使用的 Prompt。每次改写都写清核心目标、交付物和完成条件，优先处理会影响交付或结论的细节。论文写作和证据分析分别加入适用的设定。
+[下载 v0.10.0 便携包](https://github.com/sksx085/prompt-refiner/releases/download/v0.10.0/prompt-refiner-portable-v0.10.0.zip) · [查看 Skill](skills/prompt-refiner/SKILL.md)
 
-[下载 v0.7.0 源码 ZIP](https://github.com/sksx085/prompt-refiner/archive/refs/heads/release/v0.7.0.zip) · [查看 SKILL.md](skills/prompt-refiner/SKILL.md)
+## 复制给 Codex
 
-## 示例
+把下面一段粘贴到要安装插件的 Codex 聊天里发送一次即可。
 
-假设第二个方案是「命令行导出」，上一份说明用了「用途」「用法」「限制」三节。
+```text
+请按 https://github.com/sksx085/prompt-refiner/blob/v0.10.0/README.md 的「安装与自动启用」，直接为我的 Codex 安装或升级并启用 Prompt Refiner v0.10.0。保留我已有的用户指令，合并自动启用规则，验证新会话能加载这个版本后告诉我结果。
+```
+
+## 安装与自动启用
+
+在带有 `codex plugin` 命令的 Codex CLI 中依次运行以下两条命令。
+
+```bash
+codex plugin marketplace add sksx085/prompt-refiner --ref v0.10.0
+codex plugin add prompt-refiner@prompt-refiner-github
+```
+
+如果第一条命令提示同名市场已使用其他来源，用 `codex plugin marketplace list --json` 核对来源。确认 `prompt-refiner-github` 指向本仓库的旧引用后，运行 `codex plugin marketplace remove prompt-refiner-github`，再运行上面两条命令。已安装相同版本时可直接重跑。
+
+把 `codex/auto-instructions.md` 的内容连同首尾标记合并到 Codex **用户级**指令。用户目录取 `CODEX_HOME`，默认是 `~/.codex`。已有非空 `AGENTS.override.md` 时使用它，否则使用 `AGENTS.md`，缺少时创建。已有 `prompt-refiner:auto` 标记块就原位替换，首次安装则另起一段追加，保留块外内容。 [自动启用规则](codex/auto-instructions.md) · [Codex 用户级指令说明](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+
+用 `codex plugin list --marketplace prompt-refiner-github --json` 确认已安装项的 `version` 为 `0.10.0` 且 `enabled` 为 `true`。再用 `codex debug prompt-input "把第二个方案照刚才的格式写"` 检查新会话输入中同时包含自动启用规则和本版本的 `skills/prompt-refiner/SKILL.md` 条目。通过后即可直接发任务。
+
+## 使用示例
+
+假设第二个方案是命令行导出，上一份说明分为「用途」「用法」「限制」三节。
 
 **原句**　第二个也照刚才的格式写。
 
-**改写**　为命令行导出写一份说明，依次包含「用途」「用法」「限制」三个小节。优先补足会影响读者使用的细节，三个小节齐全后交付。
+**改写**　为命令行导出写说明，依次写清「用途」「用法」「限制」三节即可。
 
-当你只要求改写时，Skill 返回一条可复制的完整指令。交办任务时，Agent 先形成改写稿，再按改写后的 Prompt 继续。
+只要求改写时，Skill 返回完整可复制的 Prompt。交办实际任务时，它先形成改写稿，再按用户要求执行。要显式调用时，可在 Codex 提示词开头写 `$prompt-refiner:prompt-refiner`。
 
 ## 通用装载格式
 
@@ -40,40 +61,18 @@ prompt-refiner/
 
 自动匹配和首次启用由各宿主处理。 [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Claude Code](https://code.claude.com/docs/en/skills) · [Gemini CLI](https://geminicli.com/docs/cli/skills/)
 
-### 在 Codex 里一键安装
+## 其他 Agent 的会话提示词
 
-在已安装 Codex CLI 的终端运行下面这条命令。安装后，Skill 会在新的 Codex 会话里可用。
+把下面整段发给 Agent，可在当前会话使用同样的改写规则。
 
-```bash
-codex plugin marketplace add sksx085/prompt-refiner --ref release/v0.7.0 && codex plugin add prompt-refiner@prompt-refiner-github
-```
+```markdown
+请把我的请求改写成一条能独立交给其他 Agent 执行的 Prompt。
 
-### 从旧版升级
+**理解任务**　用当前对话和我明确引用的材料确定动作、对象、版本和沿用规则。「照上次的格式」只沿用格式。续改以上一稿为底稿，只动这次指定及直接受影响的内容。有多种会改变结果的解释或缺少必需材料时，只问一个关键问题，有候选就列出。
 
-如果此前用本仓库的 v0.3.0 或 v0.5.0 命令安装过，运行下面一条，更新本仓库的专用市场并安装新版。
+**查证**　每次改写前默认检查可用 Skill。我要求查阅，或公开资料能实质改善执行或验收时，主动用必要的公开信息检索，到原始 Skill 或官方文档核对适用范围和依赖。把采用的做法和直接出处写在对应步骤旁，只将我指定或任务确实依赖的方法列为必做。遵循我的离线要求、来源范围和执行权限。无法核实且影响结果的事项要写明。
 
-```bash
-codex plugin marketplace remove prompt-refiner-github && codex plugin marketplace add sksx085/prompt-refiner --ref release/v0.7.0 && codex plugin add prompt-refiner@prompt-refiner-github
-```
+**成稿**　保留原意、必要材料、全部交付物、硬约束和可核查的完成条件。影响结果的假设要标明。按奥卡姆剃刀逐句试删，删后仍能同样准确地执行和验收就删。把聚焦约束融入具体范围或停止条件。原句已能独立执行、边界清楚且符合本轮改写要求时直接沿用。短任务用一句或一小段，复杂任务按需分段。选 Skill 和自查由你完成，稿内只放执行者用得上的信息和我要求展示的内容。
 
-从终端开启一个使用新版 Skill 的 Codex 会话。
-
-```bash
-codex '$prompt-refiner:prompt-refiner 请先改写我的原始 Prompt，合入聚焦核心目标的约束和适用的设定。请确认就绪，等我发送内容。'
-```
-
-## 可直接转发的提示词
-
-```text
-请启用 prompt-refiner（提示词指代消解）。技能文件在这里
-https://raw.githubusercontent.com/sksx085/prompt-refiner/refs/heads/release/v0.7.0/skills/prompt-refiner/SKILL.md
-
-如果当前 Agent 支持 Agent Skills，请通过它的官方入口把该文件装为用户级 prompt-refiner Skill，保留已有配置，并确认能发现它。宿主支持自动匹配时，让它在下面的情形使用这个 Skill。若无法安装，请在当前会话直接使用下面的规则。
-
-1. 当我的短指令里有「这个」「第二个」「照上次」等会影响结果的指代或省略，从当前对话和我明确引用的材料确定对象、动作、版本和沿用规则，保留原意和约束。
-2. 能确定时，写清核心目标、交付物和完成条件，并把适用设定合入同一条 Prompt。出现多个合理候选或缺少必要上下文时，只问一个能消歧的问题，有候选就列出来。
-3. 每条改写稿都带上聚焦约束。优先处理影响交付、正确性、关键结论或验收的细节。次要问题简记后回到主任务。完成所需交付和必要验证后直接给出结果。
-4. 生成或改写论文正文时，删掉纯为预防质疑的句子。提取有实质内容的信息并写成可核查的陈述，写清会影响结论的实际限制。
-5. 分析观点时，独立核对主张与证据。对齐定义、范围和比较口径。有实质分歧时，指出具体主张、关键依据和对结论的影响。
-6. 我只要求改写时，给出完整的新 Prompt。交办任务时，先形成完整改写稿，再按它执行。
+**场景与交付**　任务最终要交付论文正文时，把「删去纯为预防质疑的句子，保留可核查的信息及影响结论的限制」融入正文要求。分析观点时对齐定义和范围，按证据独立判断。遇到实质分歧，说明具体主张、依据及结论应收窄或调整到哪一步。我只要改写时，直接给完整可复制的 Prompt。问建议或评审时给出相应意见。交办实际任务时，先形成改写稿再按原授权执行，聚焦影响交付或关键结论的细节，完成必要验证即交付。遵循我指定的输出格式。
 ```

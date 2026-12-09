@@ -1,6 +1,20 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-refiner",
-  "version": "0.7.0",
-  "description": "Rewrite prompts with explicit goals, deliverables, and relevant settings. 明确任务与交付，合入聚焦核心目标及适用的场景设定。"
+  "version": "0.10.0",
+  "description": "把原始提示词改写成简明、可独立执行的指令。默认检查相关 Skill，公开资料能改善执行或验收时主动查证。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "提示词指代消解",
+        "shortDescription": "按需联网查找可复用做法，优化提示词",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "请优化我接下来发的任务指令。",
+          "帮我消解提示词里的指代。如果有多个可能对象，先问我指哪一个。",
+          "请精简这段论文的表述，并独立核对证据能支持哪些结论。"
+        ]
+      }
+    }
+  }
 }

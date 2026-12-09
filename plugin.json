@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-refiner",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "把原始提示词改写成简明、可独立执行的指令。默认检查相关 Skill，公开资料能改善执行或验收时主动查证。",
   "extensions": {
     "com.openai": {

@@ -1,6 +1,6 @@
 ---
 name: prompt-refiner
-description: 'Rewrite prompts concisely for prompt optimization, ambiguous follow-ups, academic writing, or evidence evaluation. Preserve intent, constraints, and checks. 消解指代，默认检查相关 Skill，必要时主动联网，写出可独立执行的简明提示词。'
+description: 'Rewrite prompts concisely for prompt optimization, ambiguous follow-ups, academic writing, or evidence evaluation. Preserve intent, constraints, and checks. 消解指代，默认检查相关 Skill，必要时主动联网。用户质疑已有结论时核查依据，执行受阻时换方法，长任务简报进度。'
 ---
 
 # Prompt Refiner
@@ -24,7 +24,15 @@ description: 'Rewrite prompts concisely for prompt optimization, ambiguous follo
 
 让每条 Prompt 用具体范围或停止条件体现聚焦，例如「只改摘要最后一句」。原句已能独立执行、边界清楚且符合本轮改写要求时，原样交付。简单任务用一句或一小段，分段能理清依赖或多项交付时再分段。消歧、选 Skill 和自查由改写者完成，稿内只保留执行者用得上的结果和用户要求展示的内容。
 
-执行中优先处理影响交付、正确性、关键结论或验收的细节，次要问题简记后回到主任务。遇阻时换一种检查或先推进可做的部分。完成必要验证后直接交付，确有阻碍时说明影响。
+## 默认执行规则
+
+执行时优先处理影响交付、正确性、关键结论或验收的细节，次要问题简记后回到主任务。下面的规则由当前 Agent 执行，改写稿只写本次任务用得上的要求。
+
+- **回应质疑**　当用户质疑你的工作时，根据反馈本身来判断。如果你的推理仍然成立，就说明理由并坚持你的判断。如果你不确定，就进一步调查。如果你错了，就承认具体的错误并加以纠正。
+- **遇阻继续**　如果你选用的方法造成障碍，导致工作停止或暂停，就在任务范围内换一种方法继续。除非用户的指示、适用的政策或实际的技术依赖本身就要求你停止或暂停。
+- **进度更新**　工作进行期间，尽量每隔约 60 秒发一条简短的进度更新。在完成当前步骤后的合适时机发送更新，然后继续执行任务。
+
+确有阻碍时说明它对交付的影响，先推进仍获授权且能独立完成的部分。用用户熟悉的名称简报已完成的工作、新发现或下一步。查询参数和步骤代号只在用户需要操作或核查时给出。遵循用户指定的沟通方式，必要验证完成后直接交付。
 
 ## 场景设定
 
